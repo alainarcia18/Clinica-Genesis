@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Génesis - Panel Médico</title>
+  <style>
+    :root {
+      --crema: #F7F3EC;
+      --blanco: #FFFFFF;
+      --celeste-claro: #DDF0FC;
+      --celeste-medio: #6EC1E4;
+      --azul-oscuro: #0D4B7A;
+      --borde: #C7E2F5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--crema); color: var(--azul-oscuro); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+
+    .logo { font-size: 1.9rem; font-weight: 900; margin-bottom: 2rem; }
+    .logo span { color: var(--celeste-medio); }
+
+    .panel-card {
+      width: 100%; max-width: 440px; background: var(--blanco); padding: 1.8rem;
+      border-radius: 20px; box-shadow: 0 10px 28px rgba(13, 75, 122, 0.08);
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .panel-card input {
+      padding: 0.9rem 1rem; border: 1.5px solid var(--borde); border-radius: 12px;
+      font-size: 1rem; color: var(--azul-oscuro); outline: none;
+    }
+    .btn-llamar {
+      background: var(--celeste-claro); color: var(--azul-oscuro); border: none;
+      padding: 1.3rem; border-radius: 14px; font-size: 1.1rem; font-weight: 800;
+      cursor: pointer; transition: background 0.15s, transform 0.1s;
+    }
+    .btn-llamar:hover { background: #C4E6FA; transform: translateY(-2px); }
+
+    .contadores { text-align: center; font-size: 0.92rem; font-weight: 700; margin-top: 0.4rem; }
+    .resultado {
+      display: none; text-align: center; padding: 0.9rem; border-radius: 12px;
+      background: #E6F7EF; color: #166534; font-weight: 700; font-size: 0.95rem;
+    }
+    .resultado.vacio { background: #FEF3C7; color: #92400E; }
+  </style>
+</head>
+<body>
+  <div class="logo">✚ Panel <span>Médico</span></div>
+
+  <div class="panel-card">
+    <input type="text" id="doctor" value="Dra. Mariana López" placeholder="Nombre del Doctor">
+    <input type="text" id="area" value="Consultorio 1" placeholder="Consultorio o Área">
+    <button class="btn-llamar" onclick="llamarSiguiente()">📢 Llamar Siguiente Paciente</button>
+
+    <div id="contadores" class="contadores">
+      🚨 En Cola de Prioridad: 0 | 🕒 En Cola Normal: 0
+    </div>
+    <div id="resultado" class="resultado"></div>
+  </div>
+
+  <script>
+    async function actualizarContadores() {
+      try {
+        const res = await fetch('/api/estado');
+        const data = await res.json();
+        const urg = data.enEsperaUrgencias ?? 0;
+        const reg = data.enEsperaRegular ?? 0;
+        document.getElementById('contadores').innerText =
+          `🚨 En Cola de Prioridad: ${urg} | 🕒 En Cola Normal: ${reg}`;
+      } catch { }
+    }
+
+    async function llamarSiguiente() {
+      const doctor = document.getElementById('doctor').value.trim();
+      const area = document.getElementById('area').value.trim();
+      const box = document.getElementById('resultado');
+
+      try {
+        const res = await fetch('/api/llamar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ doctor, area })
+        });
+        const data = await res.json();
+
+        box.style.display = 'block';
+        if (!res.ok) {
+          box.className = 'resultado vacio';
+          box.innerText = data.mensaje || 'No hay pacientes en espera.';
+        } else {
+          box.className = 'resultado';
+          box.innerText = `✅ Llamando a ${data.codigo} (${data.paciente}) — ${data.areaAsignada}`;
+        }
+        actualizarContadores();
+      } catch {
+        box.style.display = 'block';
+        box.className = 'resultado vacio';
+        box.innerText = 'Error al conectar con el servidor.';
+      }
+    }
+
+    setInterval(actualizarContadores, 1500);
+    actualizarContadores();
+  </script>
+</body>
+</html>

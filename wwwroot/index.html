@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Génesis - Kiosco de Turnos</title>
+  <style>
+    :root {
+      --crema: #F7F3EC;
+      --blanco: #FFFFFF;
+      --celeste-claro: #DDF0FC;
+      --celeste-medio: #6EC1E4;
+      --azul-oscuro: #0D4B7A;
+      --borde: #C7E2F5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--crema); color: var(--azul-oscuro); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 1.5rem; }
+
+    .header { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.8rem; }
+    .logo { font-size: 1.8rem; font-weight: 900; display: flex; align-items: center; gap: 0.4rem; }
+    .logo span { color: var(--celeste-medio); }
+    .reloj { font-weight: 700; font-size: 1.05rem; }
+
+    h1 { font-size: 1.45rem; margin-bottom: 1.4rem; text-align: center; }
+
+    .inputs-card {
+      width: 100%; max-width: 820px; background: var(--blanco); padding: 1.2rem;
+      border-radius: 18px; box-shadow: 0 6px 20px rgba(13, 75, 122, 0.06);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.6rem;
+    }
+    .inputs-card input {
+      padding: 0.85rem 1rem; border: 1.5px solid var(--borde); border-radius: 12px;
+      font-size: 0.98rem; color: var(--azul-oscuro); outline: none;
+    }
+    .inputs-card input:focus { border-color: var(--celeste-medio); }
+
+    .grid-servicios {
+      width: 100%; max-width: 820px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem;
+    }
+    .btn-servicio {
+      background: var(--celeste-claro); color: var(--azul-oscuro); border: 2px solid transparent;
+      border-radius: 18px; padding: 2rem 1rem; font-size: 1.1rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 6px 14px rgba(13, 75, 122, 0.06);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn-servicio:hover { transform: translateY(-3px); background: #CBE8FA; }
+    .btn-urgencia { border: 2px solid #D92D20; color: #991B1B; }
+    .btn-urgencia:hover { background: #FEE2E2; }
+
+    .ticket-modal {
+      margin-top: 1.6rem; width: 100%; max-width: 520px; background: var(--blanco);
+      border-radius: 18px; padding: 1.4rem; text-align: center;
+      border-top: 5px solid var(--azul-oscuro); box-shadow: 0 10px 28px rgba(13, 75, 122, 0.12);
+      display: none;
+    }
+    .ticket-modal.urgente { border-top-color: #D92D20; }
+    .ticket-code { font-size: 2.6rem; font-weight: 900; margin: 0.4rem 0; }
+    .ticket-badge {
+      display: inline-block; padding: 0.35rem 0.9rem; border-radius: 20px;
+      font-size: 0.88rem; font-weight: 800; background: var(--celeste-claro); margin-bottom: 0.6rem;
+    }
+    .ticket-modal.urgente .ticket-badge { background: #FEE2E2; color: #991B1B; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">✚ Clínica <span>Génesis</span></div>
+    <div id="reloj" class="reloj">00:00:00</div>
+  </header>
+
+  <h1>Bienvenido, seleccione su servicio</h1>
+
+  <div class="inputs-card">
+    <input type="text" id="paciente" placeholder="Nombre del paciente (Opcional)">
+    <input type="text" id="descripcion" placeholder="Si es accidente/urgencia, describa qué ocurrió...">
+  </div>
+
+  <div class="grid-servicios">
+    <button class="btn-servicio" onclick="pedirTicket('Cita Programada')">📅 Cita Programada</button>
+    <button class="btn-servicio" onclick="pedirTicket('Consulta General')">🩺 Consulta General</button>
+    <button class="btn-servicio" onclick="pedirTicket('Laboratorio Clínico')">🧪 Laboratorio Clínico</button>
+    <button class="btn-servicio" onclick="pedirTicket('Toma de Muestras')">🩸 Toma de Muestras</button>
+    <button class="btn-servicio" onclick="pedirTicket('Caja')">💳 Caja</button>
+    <button class="btn-servicio btn-urgencia" onclick="pedirTicket('Atención Prioritaria')">🚨 Atención Prioritaria (IA)</button>
+  </div>
+
+  <div id="ticketCard" class="ticket-modal">
+    <div style="font-size: 0.9rem; color: #5A7A9A; font-weight: 700;">SU TURNO ASIGNADO</div>
+    <div id="tkCodigo" class="ticket-code">---</div>
+    <div id="tkGravedad" class="ticket-badge">Normal</div>
+    <div id="tkDetalle" style="font-size: 0.95rem; font-weight: 600;"></div>
+  </div>
+
+  <script>
+    function actualizarReloj() {
+      document.getElementById('reloj').innerText = new Date().toLocaleTimeString('es-PA', { hour12: false });
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    async function pedirTicket(servicio) {
+      const paciente = document.getElementById('paciente').value.trim();
+      const descripcionAccidente = document.getElementById('descripcion').value.trim();
+
+      try {
+        const res = await fetch('/api/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paciente, servicio, descripcionAccidente })
+        });
+
+        if (!res.ok) throw new Error('Error del servidor');
+        const t = await res.json();
+
+        const card = document.getElementById('ticketCard');
+        card.style.display = 'block';
+        card.className = t.prioridad <= 2 ? 'ticket-modal urgente' : 'ticket-modal';
+
+        document.getElementById('tkCodigo').innerText = t.codigo;
+        document.getElementById('tkGravedad').innerText = `${t.nivelGravedad} • ${t.areaAsignada}`;
+        document.getElementById('tkDetalle').innerText = `Paciente: ${t.paciente} | Espere su llamado en pantalla.`;
+
+        document.getElementById('paciente').value = '';
+        document.getElementById('descripcion').value = '';
+      } catch (err) {
+        alert('No se pudo generar el ticket. Verifica que dotnet run esté activo.');
+      }
+    }
+  </script>
+</body>
+</html>

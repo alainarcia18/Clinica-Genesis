@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Génesis - Sala de Espera en Vivo</title>
+  <style>
+    :root {
+      --crema: #F7F3EC;
+      --blanco: #FFFFFF;
+      --celeste-claro: #DDF0FC;
+      --celeste-medio: #6EC1E4;
+      --azul-oscuro: #0D4B7A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--crema); color: var(--azul-oscuro); min-height: 100vh; padding: 2rem; display: flex; flex-direction: column; align-items: center; }
+
+    .header { width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .logo { font-size: 2rem; font-weight: 900; }
+    .logo span { color: var(--celeste-medio); }
+
+    .layout { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.8rem; align-items: start; }
+
+    .turno-actual {
+      background: var(--celeste-claro); border-radius: 26px; padding: 3rem 2rem;
+      text-align: center; box-shadow: 0 12px 30px rgba(13, 75, 122, 0.08);
+      min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .turno-actual.critico { background: #FEE2E2; color: #991B1B; }
+
+    .pill {
+      background: var(--azul-oscuro); color: white; padding: 0.5rem 1.8rem;
+      border-radius: 30px; font-weight: 800; font-size: 1.1rem; margin-bottom: 1.5rem;
+    }
+    .turno-actual.critico .pill { background: #DC2626; }
+
+    .codigo-grande { font-size: 5rem; font-weight: 900; letter-spacing: 2px; line-height: 1.1; }
+    .paciente-nombre { font-size: 1.8rem; font-weight: 800; margin-top: 0.8rem; }
+    .area-doctor { font-size: 1.25rem; font-weight: 600; margin-top: 0.6rem; opacity: 0.9; }
+    .gravedad-tag {
+      margin-top: 1rem; padding: 0.4rem 1.2rem; border-radius: 20px;
+      background: rgba(255,255,255,0.75); font-weight: 800; font-size: 1rem;
+    }
+
+    .historial-card {
+      background: var(--blanco); border-radius: 26px; padding: 1.8rem;
+      box-shadow: 0 12px 30px rgba(13, 75, 122, 0.08); min-height: 360px;
+    }
+    .historial-card h2 { text-align: center; font-size: 1.2rem; margin-bottom: 1.2rem; }
+    .hist-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .hist-item {
+      background: #F4F9FD; border-left: 5px solid var(--celeste-medio);
+      padding: 0.9rem 1rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .hist-item strong { font-size: 1.15rem; }
+    .hist-item span { font-size: 0.88rem; color: #4A6580; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">✚ Clínica <span>Génesis</span></div>
+    <div style="font-weight: 700;">Sala de Espera en Vivo</div>
+  </header>
+
+  <main class="layout">
+    <section id="boxActual" class="turno-actual">
+      <div class="pill">Turno Actual</div>
+      <div id="tvCodigo" class="codigo-grande">---</div>
+      <div id="tvPaciente" class="paciente-nombre">Esperando llamado...</div>
+      <div id="tvArea" class="area-doctor"></div>
+      <div id="tvGravedad" class="gravedad-tag" style="display:none;"></div>
+    </section>
+
+    <aside class="historial-card">
+      <h2>Últimos turnos (Pila)</h2>
+      <div id="tvHistorial" class="hist-list"></div>
+    </aside>
+  </main>
+
+  <script>
+    async function actualizarPantalla() {
+      try {
+        const res = await fetch('/api/estado');
+        const data = await res.json();
+
+        const actual = data.ticketActual;
+        const box = document.getElementById('boxActual');
+
+        if (actual) {
+          box.className = actual.prioridad <= 2 ? 'turno-actual critico' : 'turno-actual';
+          document.getElementById('tvCodigo').innerText = actual.codigo;
+          document.getElementById('tvPaciente').innerText = actual.paciente;
+          document.getElementById('tvArea').innerText = `${actual.areaAsignada} • ${actual.doctor}`;
+          const tag = document.getElementById('tvGravedad');
+          tag.style.display = 'inline-block';
+          tag.innerText = actual.nivelGravedad;
+        }
+
+        const historial = data.historial || [];
+        document.getElementById('tvHistorial').innerHTML = historial.map(t => `
+          <div class="hist-item">
+            <div>
+              <strong>${t.codigo}</strong><br>
+              <span>${t.paciente}</span>
+            </div>
+            <div style="text-align:right;">
+              <span>${t.areaAsignada}</span>
+            </div>
+          </div>
+        `).join('');
+      } catch { }
+    }
+
+    setInterval(actualizarPantalla, 1500);
+    actualizarPantalla();
+  </script>
+</body>
+</html>

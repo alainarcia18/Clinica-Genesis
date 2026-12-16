@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clínica Génesis - Caja y Facturación</title>
+  <style>
+    :root {
+      --crema: #F7F3EC;
+      --blanco: #FFFFFF;
+      --celeste-claro: #E6F4FC;
+      --celeste-medio: #5CB4E4;
+      --azul-primario: #0D5588;
+      --azul-oscuro: #0A3D62;
+      --borde: #D6E6F2;
+      --texto: #1E3A5F;
+      --verde: #1B8A5A;
+      --verde-bg: #E6F7EF;
+      --rojo: #B91C1C;
+      --rojo-bg: #FEE2E2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background: var(--crema);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ENCABEZADO */
+    .topbar {
+      background: var(--blanco);
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--celeste-claro);
+      box-shadow: 0 2px 10px rgba(10, 61, 98, 0.06);
+      z-index: 10;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 1.2rem; }
+    .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.4rem; font-weight: 800; color: var(--azul-oscuro); }
+    .logo-icon { background: var(--celeste-medio); color: white; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; }
+    .divider { width: 2px; height: 32px; background: var(--borde); }
+    .page-title { font-size: 1.45rem; font-weight: 800; color: var(--azul-oscuro); display: flex; align-items: center; gap: 0.6rem; }
+
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-btn {
+      text-decoration: none;
+      color: var(--azul-oscuro);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+    }
+    .nav-btn:hover { color: var(--celeste-medio); }
+    .btn-banco-top {
+      background: var(--azul-primario);
+      color: white;
+      padding: 0.55rem 1.2rem;
+      border-radius: 20px;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+    .btn-banco-top:hover { background: var(--azul-oscuro); color: white; }
+
+    /* CONTENEDOR PRINCIPAL */
+    .main-wrapper {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      position: relative;
+    }
+
+    /* PANEL LATERAL IZQUIERDO */
+    .sidebar {
+      background: linear-gradient(180deg, #EBF7FD 0%, #D4ECFA 65%, #3B9CD4 100%);
+      padding: 2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-right: 1px solid var(--borde);
+    }
+
+    .clinic-card-art {
+      background: var(--blanco);
+      width: 130px;
+      height: 130px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      font-size: 3.8rem;
+      box-shadow: 0 10px 25px rgba(13, 85, 136, 0.12);
+      margin-bottom: 1.4rem;
+    }
+
+    .sidebar h2 {
+      font-size: 1.2rem;
+      color: var(--azul-oscuro);
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-terminal-side {
+      background: var(--azul-primario);
+      color: white;
+      border: none;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 12px rgba(10, 61, 98, 0.25);
+      transition: transform 0.2s;
+    }
+    .btn-terminal-side:hover { transform: translateY(-2px); background: var(--azul-oscuro); }
+
+    /* ÁREA DE COBRO Y FACTURA */
+    .content {
+      padding: 1.8rem 2.2rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 1.8rem;
+      align-items: start;
+      max-width: 1250px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--blanco);
+      border-radius: 20px;
+      padding: 1.6rem;
+      box-shadow: 0 8px 24px rgba(13, 85, 136, 0.08);
+      border: 1px solid var(--borde);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--celeste-claro);
+      padding-bottom: 0.7rem;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 800; color: var(--azul-oscuro); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      padding: 0 0.8rem;
+    }
+    .input-group:focus-within { border-color: var(--celeste-medio); background: white; }
+    .input-group span { margin-right: 0.5rem; font-size: 1rem; }
+    .input-group input, .input-group select {
+      border: none;
+      background: transparent;
+      width: 100%;
+      padding: 0.72rem 0.2rem;
+      font-size: 0.95rem;
+      color: var(--azul-oscuro);
+      outline: none;
+    }
+
+    .servicio-bar { display: flex; gap: 0.6rem; }
+    .servicio-bar .input-group { flex: 1; }
+
+    .btn-add {
+      background: var(--celeste-claro);
+      color: var(--azul-primario);
+      border: 1.5px solid #B5DCF2;
+      padding: 0 1.1rem;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-add:hover { background: var(--celeste-medio); color: white; }
+
+    .items-list {
+      background: #F8FAFC;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 0.7rem;
+      min-height: 110px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--blanco);
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+      font-size: 0.92rem;
+    }
+    .btn-del {
+      background: var(--rojo-bg);
+      color: var(--rojo);
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-left: 0.6rem;
+    }
+
+    .actions-row { display: flex; gap: 0.8rem; margin-top: 0.4rem; }
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(90deg, var(--azul-primario), #126EA8);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      background: #EDF2F7;
+      color: var(--azul-oscuro);
+      border: 1px solid var(--borde);
+      padding: 0.85rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* VISTA PREVIA DE FACTURA */
+    .invoice-card {
+      background: var(--blanco);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: 0 10px 30px rgba(13, 85, 136, 0.1);
+      border: 2px dashed #B5DCF2;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--azul-primario);
+      padding-bottom: 0.9rem;
+    }
+    .inv-head h3 { color: var(--azul-oscuro); font-size: 1.25rem; }
+    .inv-badge {
+      background: var(--celeste-claro);
+      color: var(--azul-primario);
+      padding: 0.35rem 0.8rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .inv-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      background: #F8FAFC;
+      padding: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .inv-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .inv-table th {
+      text-align: left;
+      padding: 0.5rem;
+      border-bottom: 1.5px solid var(--borde);
+      color: #5A7A9A;
+      font-size: 0.82rem;
+    }
+    .inv-table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid #EEF4F8; }
+    .inv-table .num { text-align: right; font-weight: 600; }
+
+    .inv-totals {
+      border-top: 2px solid var(--borde);
+      padding-top: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.92rem;
+    }
+    .inv-total-row { display: flex; justify-content: space-between; }
+    .inv-grand-total {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--azul-oscuro);
+      margin-top: 0.3rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed var(--borde);
+    }
+
+    .inv-status {
+      text-align: center;
+      padding: 0.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--verde-bg);
+      color: var(--verde);
+      display: none;
+    }
+
+    /* ==========================================
+       PANEL DESLIZABLE DERECHO (BANCO UNIVERSITARIO)
+       ========================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 61, 98, 0.35);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 90;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .bank-drawer {
+      position: fixed;
+      top: 0;
+      right: -470px;
+      width: 450px;
+      max-width: 95vw;
+      height: 100vh;
+      background: #F4F8FB;
+      box-shadow: -10px 0 35px rgba(10, 61, 98, 0.25);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bank-drawer.open { right: 0; }
+
+    .drawer-header {
+      background: linear-gradient(135deg, #0A3D62, #0D5588);
+      color: white;
+      padding: 1.3rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-brand { display: flex; align-items: center; gap: 0.8rem; }
+    .drawer-brand-icon { font-size: 2rem; }
+    .drawer-brand h3 { font-size: 1.25rem; font-weight: 800; }
+    .drawer-brand p { font-size: 0.8rem; opacity: 0.85; font-style: italic; }
+    .btn-close-drawer {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .btn-close-drawer:hover { background: rgba(255,255,255,0.3); }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--blanco);
+      border-bottom: 1px solid var(--borde);
+    }
+    .drawer-tab {
+      border: none;
+      background: transparent;
+      padding: 0.8rem 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5A7A9A;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .drawer-tab.active {
+      color: var(--azul-primario);
+      border-bottom-color: var(--azul-primario);
+      background: var(--celeste-claro);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 0.9rem; }
+    .tab-pane.active { display: flex; }
+
+    .bank-box {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      box-shadow: 0 3px 10px rgba(13, 85, 136, 0.05);
+    }
+    .bank-box h4 { font-size: 0.95rem; color: var(--azul-oscuro); }
+
+    .btn-reporte {
+      background: linear-gradient(180deg, #EBF7FD, #D6EEF9);
+      border: 1.5px solid #B5DCF2;
+      color: var(--azul-oscuro);
+      padding: 0.7rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-reporte:hover { background: var(--celeste-medio); color: white; }
+
+    /* TARJETAS VISUALES DE RESULTADOS EN EL PANEL DEL BANCO */
+    .result-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .res-empty {
+      background: var(--blanco);
+      border: 1.5px dashed var(--borde);
+      border-radius: 14px;
+      padding: 1.2rem;
+      text-align: center;
+      color: #6B8299;
+      font-size: 0.88rem;
+    }
+
+    .res-card {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 1.2rem;
+      border: 1px solid var(--borde);
+      box-shadow: 0 6px 18px rgba(10, 61, 98, 0.08);
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .res-card.success { border-top: 4px solid var(--verde); }
+    .res-card.error { border-top: 4px solid var(--rojo); background: #FFF5F5; }
+    .res-card.info { border-top: 4px solid var(--azul-primario); }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .res-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 0.8rem;
+    }
+    .res-banner.success { color: var(--verde); }
+    .res-banner.error { color: var(--rojo); }
+    .res-banner.info { color: var(--azul-oscuro); }
+
+    .client-summary {
+      background: linear-gradient(135deg, #0A3D62, #0D5588);
+      color: white;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .client-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-bottom: 0.3rem;
+    }
+    .client-name { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.6rem; text-transform: capitalize; }
+    .client-balance-label { font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .client-balance { font-size: 1.6rem; font-weight: 800; color: #7EE8B8; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      background: #F8FAFC;
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--borde);
+      font-size: 0.85rem;
+    }
+    .detail-item span { display: block; font-size: 0.74rem; color: #6B8299; }
+    .detail-item strong { color: var(--azul-oscuro); }
+
+    .mov-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #5A7A9A;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .mov-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+    .mov-item {
+      background: #F8FAFC;
+      border: 1px solid var(--borde);
+      border-left: 3px solid var(--celeste-medio);
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--azul-oscuro);
+    }
+
+    .report-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.4rem; }
+    .report-table th {
+      text-align: left;
+      padding: 0.45rem;
+      border-bottom: 2px solid var(--borde);
+      color: #5A7A9A;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+    .report-table td { padding: 0.5rem 0.45rem; border-bottom: 1px solid #EEF4F8; }
+    .report-table .money { text-align: right; font-weight: 800; color: var(--verde); }
+
+    .drawer-footer {
+      padding: 0.9rem 1.4rem;
+      background: var(--blanco);
+      border-top: 1px solid var(--borde);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-python-link {
+      background: none;
+      border: 1px solid var(--borde);
+      color: #5A7A9A;
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-python-link:hover { background: var(--celeste-claro); color: var(--azul-oscuro); }
+
+    /* FOOTER */
+    .footer {
+      background: var(--blanco);
+      padding: 0.75rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #4A6580;
+      border-top: 1px solid var(--borde);
+    }
+
+    @media print {
+      .topbar, .sidebar, .card, .footer, .bank-drawer, .drawer-backdrop, .no-print { display: none !important; }
+      .main-wrapper, .content { display: block; padding: 0; }
+      .invoice-card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="logo">
+        <div class="logo-icon">✚</div>
+        <div>Clínica <span style="color: var(--celeste-medio);">Génesis</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="page-title">🧾 Caja y Facturación</div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="/" class="nav-btn">🏠 Inicio</a>
+      <a href="/panel.html" class="nav-btn">🩺 Panel Médico</a>
+      <button class="nav-btn btn-banco-top" onclick="abrirDrawerBanco()">🏦 Banco Universitario</button>
+    </nav>
+  </header>
+
+  <!-- CUERPO PRINCIPAL -->
+  <div class="main-wrapper">
+    <aside class="sidebar">
+      <div class="clinic-card-art">🏥</div>
+      <h2>Tu salud,<br>nuestra prioridad</h2>
+      <button class="btn-terminal-side" onclick="abrirDrawerBanco()">
+        🏦 Abrir Terminal Bancaria
+      </button>
+    </aside>
+
+    <main class="content">
+      <!-- IZQUIERDA: FORMULARIO DE COBRO RÁPIDO -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">💳 Nuevo Cobro Rápido</div>
+          <span style="font-size: 0.85rem; color: #5A7A9A;">Caja Principal</span>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <span>👤</span>
+            <input type="text" id="f-paciente" placeholder="Nombre del paciente">
+          </div>
+          <div class="input-group">
+            <span>🪪</span>
+            <input type="text" id="f-cedula" placeholder="Cédula / Pasaporte">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="input-group">
+            <span>🎫</span>
+            <input type="text" id="f-ticket" placeholder="Ticket (Ej: C-004)">
+          </div>
+          <div class="input-group">
+            <span>💵</span>
+            <select id="f-metodo">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta Débito/Crédito">Tarjeta Débito/Crédito</option>
+              <option value="Transferencia (Banco Universitario)">Transferencia (Banco Universitario)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="servicio-bar">
+          <div class="input-group">
+            <span>🩺</span>
+            <select id="f-servicio">
+              <option value="Consulta General|35.00">Consulta General — $35.00</option>
+              <option value="Cita Especialista|60.00">Cita Especialista — $60.00</option>
+              <option value="Laboratorio Clínico|45.00">Laboratorio Clínico — $45.00</option>
+              <option value="Toma de Muestras|20.00">Toma de Muestras — $20.00</option>
+              <option value="Atención de Urgencias (Triage)|85.00">Atención de Urgencias — $85.00</option>
+              <option value="Inyectable / Curación|15.00">Inyectable / Curación — $15.00</option>
+            </select>
+          </div>
+          <button class="btn-add" onclick="agregarServicio()">+ Agregar</button>
+        </div>
+
+        <div id="listaItems" class="items-list">
+          <div style="color: #8CA0B3; text-align: center; margin: auto; font-size: 0.9rem;">
+            Agregue uno o más servicios médicos para facturar.
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-primary" onclick="generarFactura()">🧾 Generar Factura</button>
+          <button class="btn-secondary" onclick="limpiarCobro()">🗑️ Limpiar</button>
+        </div>
+      </section>
+
+      <!-- DERECHA: FACTURA EN PANTALLA -->
+      <section class="invoice-card">
+        <div class="inv-head">
+          <div>
+            <h3>✚ Clínica Génesis</h3>
+            <p style="font-size: 0.8rem; color: #5A7A9A;">RUC: 155689231-2-2026 • Ciudad de Panamá</p>
+          </div>
+          <div id="invNum" class="inv-badge">BORRADOR</div>
+        </div>
+
+        <div class="inv-meta">
+          <div><strong>Paciente:</strong> <span id="invPac">—</span></div>
+          <div><strong>Cédula:</strong> <span id="invCed">—</span></div>
+          <div><strong>Ticket:</strong> <span id="invTkt">—</span></div>
+          <div><strong>Pago:</strong> <span id="invMet">—</span></div>
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Servicio Médico</th>
+              <th class="num">Importe</th>
+            </tr>
+          </thead>
+          <tbody id="invBody">
+            <tr>
+              <td colspan="2" style="text-align: center; color: #8CA0B3; padding: 1.2rem;">
+                La factura aparecerá aquí al generarla.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="inv-totals">
+          <div class="inv-total-row">
+            <span>Subtotal:</span>
+            <span id="invSub">$0.00</span>
+          </div>
+          <div class="inv-total-row" style="color: #5A7A9A; font-size: 0.84rem;">
+            <span>ITBMS (Exento - Servicios Médicos):</span>
+            <span>$0.00</span>
+          </div>
+          <div class="inv-total-row inv-grand-total">
+            <span>TOTAL A PAGAR:</span>
+            <span id="invTot">$0.00</span>
+          </div>
+        </div>
+
+        <div id="invStatus" class="inv-status">✅ FACTURA EMITIDA CORRECTAMENTE</div>
+
+        <div class="actions-row no-print">
+          <button class="btn-primary" onclick="window.print()">🖨️ Imprimir Factura</button>
+          <button class="btn-secondary" onclick="abrirDrawerBanco()">🏦 Pagar con Banco</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FONDO OSCURO DEL PANEL DERECHO -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="cerrarDrawerBanco()"></div>
+
+  <!-- PANEL DESLIZABLE DERECHO: BANCO UNIVERSITARIO -->
+  <aside id="bankDrawer" class="bank-drawer">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <div class="drawer-brand-icon">🏛️</div>
+        <div>
+          <h3>Banco Universitario</h3>
+          <p>Tu banco, siempre contigo</p>
+        </div>
+      </div>
+      <button class="btn-close-drawer" onclick="cerrarDrawerBanco()">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" onclick="cambiarTab('tab-consulta', this)">🔍 Fondos</button>
+      <button class="drawer-tab" onclick="cambiarTab('tab-transfer', this)">⇄ Pagar</button>
+      <button class="drawer-tab" onclick="cambiarTab('tab-caja', this)">💰 Dep/Ret</button>
+      <button class="drawer-tab" onclick="cambiarTab('tab-nueva', this)">👤 Nueva</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- PESTAÑA 1: CONSULTA DE FONDOS -->
+      <div id="tab-consulta" class="tab-pane active">
+        <div class="bank-box">
+          <h4>Consulta de Fondos (Búsqueda Binaria)</h4>
+          <div class="input-group"><span>💳</span><input type="number" id="db-num" placeholder="Número de Cuenta (Ej: 9999)"></div>
+          <button class="btn-primary" onclick="consultarSaldo()">🔍 Verificar Fondos y Pila</button>
+        </div>
+        <button class="btn-reporte" onclick="verReporte()">
+          📊 Ver Reporte General (QuickSort)
+        </button>
+      </div>
+
+      <!-- PESTAÑA 2: TRANSFERENCIA / PAGO A CLÍNICA -->
+      <div id="tab-transfer" class="tab-pane">
+        <div class="bank-box">
+          <h4>Transferencia / Pago (Cola FIFO)</h4>
+          <div class="input-group"><span>💳</span><input type="number" id="dt-ori" placeholder="Cuenta del Paciente (Origen)"></div>
+          <div class="input-group"><span>🏥</span><input type="number" id="dt-des" placeholder="Cuenta Destino (Ej: 9999 Clínica)"></div>
+          <div class="input-group"><span>$</span><input type="number" id="dt-mon" placeholder="Monto a transferir ($)"></div>
+          <button class="btn-primary" onclick="transferir()">⇄ Procesar Transferencia</button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: DEPÓSITO / RETIRO -->
+      <div id="tab-caja" class="tab-pane">
+        <div class="bank-box">
+          <h4>Depósito o Retiro (Tabla Hash O(1))</h4>
+          <div class="input-group"><span>💳</span><input type="number" id="do-num" placeholder="Número de Cuenta"></div>
+          <div class="input-group">
+            <span>🔄</span>
+            <select id="do-tipo">
+              <option value="D">Depósito</option>
+              <option value="R">Retiro</option>
+            </select>
+          </div>
+          <div class="input-group"><span>$</span><input type="number" id="do-mon" placeholder="Monto ($)"></div>
+          <button class="btn-primary" onclick="operarCaja()">💳 Ejecutar Operación</button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 4: CREAR CUENTA -->
+      <div id="tab-nueva" class="tab-pane">
+        <div class="bank-box">
+          <h4>Registrar Cliente en Banco Universitario</h4>
+          <div class="input-group"><span>💳</span><input type="number" id="dc-num" placeholder="Número de Cuenta"></div>
+          <div class="input-group"><span>👤</span><input type="text" id="dc-nom" placeholder="Nombre del Titular"></div>
+          <div class="input-group"><span>$</span><input type="number" id="dc-sal" placeholder="Saldo Inicial ($)"></div>
+          <button class="btn-primary" onclick="crearCuenta()">+ Crear Cliente</button>
+        </div>
+      </div>
+
+      <!-- ÁREA VISUAL DE RESULTADOS DEL BANCO -->
+      <div id="drawerSalida" class="result-container">
+        <div class="res-empty">
+          🏛️ Terminal Banco Universitario lista.<br>
+          Seleccione una pestaña arriba para operar.
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <span style="font-size: 0.78rem; color: #5A7A9A;">Conexión Segura SSL</span>
+      <button class="btn-python-link" onclick="lanzarBancoPython()">🖥️ Abrir app .py</button>
+    </div>
+  </aside>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="footer">
+    <div>🛡️ Sistema Seguro • <strong>Clínica Génesis</strong></div>
+    <div id="fechaHora">🕒 Cargando...</div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. LÓGICA DE COBRO Y FACTURACIÓN RÁPIDA
+    // ==========================================
+    let carrito = [];
+    let consecutivoFactura = 1001;
+
+    function agregarServicio() {
+      const val = document.getElementById('f-servicio').value;
+      const [nombre, precioStr] = val.split('|');
+      carrito.push({ nombre, precio: parseFloat(precioStr) });
+      renderCarrito();
+    }
+
+    function eliminarServicio(index) {
+      carrito.splice(index, 1);
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const contenedor = document.getElementById('listaItems');
+      if (carrito.length === 0) {
+        contenedor.innerHTML = `<div style="color: #8CA0B3; text-align: center; margin: auto; font-size: 0.9rem;">Agregue uno o más servicios médicos para facturar.</div>`;
+        return;
+      }
+      contenedor.innerHTML = carrito.map((item, idx) => `
+        <div class="item-row">
+          <span>${item.nombre}</span>
+          <div>
+            <strong>$${item.precio.toFixed(2)}</strong>
+            <button class="btn-del" onclick="eliminarServicio(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generarFactura() {
+      if (carrito.length === 0) {
+        alert("Agrega al menos un servicio médico antes de generar la factura.");
+        return;
+      }
+
+      const paciente = document.getElementById('f-paciente').value.trim() || "Paciente General";
+      const cedula = document.getElementById('f-cedula').value.trim() || "N/A";
+      const ticket = document.getElementById('f-ticket').value.trim() || "Sin ticket";
+      const metodo = document.getElementById('f-metodo').value;
+      const total = carrito.reduce((sum, item) => sum + item.precio, 0);
+
+      document.getElementById('invNum').innerText = `FAC-${consecutivoFactura++}`;
+      document.getElementById('invPac').innerText = paciente;
+      document.getElementById('invCed').innerText = cedula;
+      document.getElementById('invTkt').innerText = ticket;
+      document.getElementById('invMet').innerText = metodo;
+
+      document.getElementById('invBody').innerHTML = carrito.map(item => `
+        <tr>
+          <td>${item.nombre}</td>
+          <td class="num">$${item.precio.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('invSub').innerText = `$${total.toFixed(2)}`;
+      document.getElementById('invTot').innerText = `$${total.toFixed(2)}`;
+      document.getElementById('invStatus').style.display = 'block';
+      document.getElementById('dt-mon').value = total.toFixed(2);
+    }
+
+    function limpiarCobro() {
+      carrito = [];
+      renderCarrito();
+      document.getElementById('f-paciente').value = "";
+      document.getElementById('f-cedula').value = "";
+      document.getElementById('f-ticket').value = "";
+      document.getElementById('invNum').innerText = "BORRADOR";
+      document.getElementById('invPac').innerText = "—";
+      document.getElementById('invCed').innerText = "—";
+      document.getElementById('invTkt').innerText = "—";
+      document.getElementById('invMet').innerText = "—";
+      document.getElementById('invBody').innerHTML = `<tr><td colspan="2" style="text-align: center; color: #8CA0B3; padding: 1.2rem;">La factura aparecerá aquí al generarla.</td></tr>`;
+      document.getElementById('invSub').innerText = "$0.00";
+      document.getElementById('invTot').innerText = "$0.00";
+      document.getElementById('invStatus').style.display = 'none';
+    }
+
+    // ==========================================
+    // 2. RELOJ Y PANEL DERECHO (BANCO UNIVERSITARIO)
+    // ==========================================
+    const out = document.getElementById('drawerSalida');
+
+    function actualizarReloj() {
+      const ahora = new Date();
+      const fecha = ahora.toLocaleDateString('es-PA', { day: '2-digit', month: 'short', year: 'numeric' });
+      const hora = ahora.toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('fechaHora').innerText = `🕒 ${fecha}  |  ${hora}`;
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    function abrirDrawerBanco() {
+      document.getElementById('bankDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+    function cerrarDrawerBanco() {
+      document.getElementById('bankDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function cambiarTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function mostrarError(titulo, detalle) {
+      out.innerHTML = `
+        <div class="res-card error">
+          <div class="res-banner error">⚠️ ${titulo}</div>
+          <p style="font-size: 0.88rem; color: #7F1D1D;">${detalle}</p>
+        </div>`;
+    }
+
+    async function lanzarBancoPython() {
+      out.innerHTML = `<div class="res-card info"><div class="res-banner info">🖥️ Iniciando aplicación...</div><p style="font-size:0.86rem;">Abriendo versión de escritorio (.py).</p></div>`;
+      const res = await fetch('/api/abrir-banco', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) { mostrarError("No se pudo abrir", data.mensaje); return; }
+      out.innerHTML = `<div class="res-card success"><div class="res-banner success">✅ Aplicación abierta</div><p style="font-size:0.86rem;">${data.mensaje}</p></div>`;
+    }
+
+    async function crearCuenta() {
+      const num = parseInt(document.getElementById('dc-num').value);
+      const nom = document.getElementById('dc-nom').value.trim();
+      const sal = parseFloat(document.getElementById('dc-sal').value);
+
+      if (isNaN(num) || !nom || isNaN(sal)) {
+        mostrarError("Datos incompletos", "Por favor complete el número de cuenta, nombre del titular y saldo inicial.");
+        return;
+      }
+
+      const res = await fetch('/api/caja/cuentas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numeroCuenta: num, nombreTitular: nom, saldoInicial: sal })
+      });
+      const data = await res.json();
+
+      if (!res.ok) { mostrarError("Error al crear cliente", data.mensaje); return; }
+
+      out.innerHTML = `
+        <div class="res-card success">
+          <div class="res-banner success">✅ ¡Se ha creado el cliente con éxito!</div>
+          <div class="detail-grid">
+            <div class="detail-item"><span>N° de Cuenta</span><strong>#${num}</strong></div>
+            <div class="detail-item"><span>Estado</span><strong style="color: var(--verde);">● Activa</strong></div>
+            <div class="detail-item"><span>Titular</span><strong>${nom}</strong></div>
+            <div class="detail-item"><span>Saldo Inicial</span><strong>$${sal.toFixed(2)}</strong></div>
+          </div>
+        </div>`;
+
+      document.getElementById('dc-num').value = "";
+      document.getElementById('dc-nom').value = "";
+      document.getElementById('dc-sal').value = "";
+    }
+
+    async function consultarSaldo() {
+      const num = document.getElementById('db-num').value;
+      if (!num) { mostrarError("Campo requerido", "Ingrese un número de cuenta para consultar."); return; }
+
+      const res = await fetch(`/api/caja/consultar/${num}`);
+      const data = await res.json();
+      if (!res.ok) { mostrarError("Cuenta no encontrada", data.mensaje); return; }
+
+      const movsHtml = data.ultimosMovimientos.map(m => `<li class="mov-item">🧾 ${m}</li>`).join('');
+
+      out.innerHTML = `
+        <div class="res-card info">
+          <div class="client-summary">
+            <div class="client-summary-top">
+              <span>CUENTA #${data.numeroCuenta}</span>
+              <span>● ACTIVA</span>
+            </div>
+            <div class="client-name">👤 ${data.nombreTitular}</div>
+            <div class="client-balance-label">Saldo Disponible</div>
+            <div class="client-balance">$${data.saldo.toFixed(2)}</div>
+          </div>
+          <div class="mov-title">Últimos Movimientos (Pila LIFO)</div>
+          <ul class="mov-list">${movsHtml}</ul>
+        </div>`;
+    }
+
+    async function operarCaja() {
+      const num = parseInt(document.getElementById('do-num').value);
+      const tipo = document.getElementById('do-tipo').value;
+      const mon = parseFloat(document.getElementById('do-mon').value);
+
+      if (isNaN(num) || isNaN(mon) || mon <= 0) {
+        mostrarError("Datos inválidos", "Ingrese un número de cuenta y un monto mayor a $0.");
+        return;
+      }
+
+      const res = await fetch('/api/caja/operacion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numeroCuenta: num, tipo, monto: mon })
+      });
+      const data = await res.json();
+      if (!res.ok) { mostrarError("Operación rechazada", data.mensaje); return; }
+
+      const tituloOp = tipo === 'D' ? '¡Depósito realizado con éxito!' : '¡Retiro realizado con éxito!';
+      out.innerHTML = `
+        <div class="res-card success">
+          <div class="res-banner success">✅ ${tituloOp}</div>
+          <div class="detail-grid">
+            <div class="detail-item"><span>Cuenta</span><strong>#${num}</strong></div>
+            <div class="detail-item"><span>Operación</span><strong>${tipo === 'D' ? 'Depósito' : 'Retiro'}</strong></div>
+            <div class="detail-item"><span>Monto</span><strong>$${mon.toFixed(2)}</strong></div>
+            <div class="detail-item"><span>Estructura</span><strong>Tabla Hash O(1)</strong></div>
+          </div>
+          <p style="margin-top: 0.7rem; font-size: 0.86rem; font-weight: 700; color: var(--azul-oscuro);">${data.mensaje}</p>
+        </div>`;
+    }
+
+    async function transferir() {
+      const ori = parseInt(document.getElementById('dt-ori').value);
+      const des = parseInt(document.getElementById('dt-des').value);
+      const mon = parseFloat(document.getElementById('dt-mon').value);
+
+      if (isNaN(ori) || isNaN(des) || isNaN(mon) || mon <= 0) {
+        mostrarError("Datos incompletos", "Verifique la cuenta origen, cuenta destino y monto a transferir.");
+        return;
+      }
+
+      const res = await fetch('/api/caja/transferir', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ origen: ori, destino: des, monto: mon })
+      });
+      const data = await res.json();
+      if (!res.ok) { mostrarError("Transferencia fallida", data.mensaje); return; }
+
+      out.innerHTML = `
+        <div class="res-card success">
+          <div class="res-banner success">✅ ¡Transferencia procesada con éxito!</div>
+          <div class="detail-grid">
+            <div class="detail-item"><span>Cuenta Origen</span><strong>#${ori}</strong></div>
+            <div class="detail-item"><span>Cuenta Destino</span><strong>#${des}</strong></div>
+            <div class="detail-item"><span>Monto Enviado</span><strong style="color: var(--verde);">$${mon.toFixed(2)}</strong></div>
+            <div class="detail-item"><span>Procesado vía</span><strong>Cola FIFO</strong></div>
+          </div>
+        </div>`;
+    }
+
+    async function verReporte() {
+      const res = await fetch('/api/caja/reporte');
+      const lista = await res.json();
+      if (lista.length === 0) {
+        mostrarError("Sin registros", "Aún no hay cuentas registradas en Banco Universitario.");
+        return;
+      }
+
+      const filas = lista.map((c, idx) => `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td>${c.numeroCuenta}</td>
+          <td style="text-transform: capitalize;">${c.nombreTitular}</td>
+          <td class="money">$${c.saldo.toFixed(2)}</td>
+        </tr>`).join('');
+
+      out.innerHTML = `
+        <div class="res-card info">
+          <div class="res-banner info">📊 Reporte de Cuentas (QuickSort)</div>
+          <table class="report-table">
+            <thead>
+              <tr><th>#</th><th>Cuenta</th><th>Titular</th><th style="text-align:right;">Saldo</th></tr>
+            </thead>
+            <tbody>${filas}</tbody>
+          </table>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
